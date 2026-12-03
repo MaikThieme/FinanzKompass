@@ -1,4 +1,4 @@
-name: FinanzKompass V2 APK
+name: FinanzKompass V2.1 APK
 
 "on": [push, workflow_dispatch]
 
@@ -27,17 +27,39 @@ jobs:
           gradle-version: '8.9'
 
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_V2_Quellcode.zip
+        run: unzip -q FinanzKompass_V21_Quellcode.zip
 
       - name: APK erstellen
         working-directory: FinanzKompass
         run: gradle --no-daemon assembleDebug
 
-      - name: APK vorbereiten
-        run: cp FinanzKompass/app/build/outputs/apk/debug/app-debug.apk FinanzKompass_V2.apk
+      - name: APK dauerhaft signieren
+        env:
+          FK_KEY_B64: ${{ secrets.FK_KEY_B64 }}
+          FK_PASSWORD: ${{ secrets.FK_PASSWORD }}
+        run: |
+          set -e
+          umask 077
+          test -n "$FK_KEY_B64"
+          test -n "$FK_PASSWORD"
+          printf '%s' "$FK_KEY_B64" | base64 -d > "$RUNNER_TEMP/fk.p12"
+          trap 'rm -f "$RUNNER_TEMP/fk.p12"' EXIT
+
+          SDK="/usr/local/lib/android/sdk/build-tools/35.0.0"
+
+          "$SDK/apksigner" sign \
+            --ks "$RUNNER_TEMP/fk.p12" \
+            --ks-type PKCS12 \
+            --ks-pass env:FK_PASSWORD \
+            --key-pass env:FK_PASSWORD \
+            --out FinanzKompass_V21.apk \
+            FinanzKompass/app/build/outputs/apk/debug/app-debug.apk
+
+          "$SDK/apksigner" verify --verbose --print-certs FinanzKompass_V21.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FinanzKompass-V2-APK
-          path: FinanzKompass_V2.apk
+          name: FinanzKompass-V21-APK
+          path: FinanzKompass_V21.apk
           retention-days: 7
+          if-no-files-found: error
