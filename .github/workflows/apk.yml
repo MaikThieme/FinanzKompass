@@ -1,4 +1,4 @@
-name: FinanzKompass APK
+name: FinanzKompass V2 APK
 
 "on": [push, workflow_dispatch]
 
@@ -27,17 +27,17 @@ jobs:
           gradle-version: '8.9'
 
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_Quellcode.zip
+        run: unzip -q FinanzKompass_V2_Quellcode.zip
 
       - name: APK erstellen
         working-directory: FinanzKompass
         run: gradle --no-daemon assembleDebug
 
       - name: APK vorbereiten
-        run: cp FinanzKompass/app/build/outputs/apk/debug/app-debug.apk FinanzKompass.apk
+        run: cp FinanzKompass/app/build/outputs/apk/debug/app-debug.apk FinanzKompass_V2.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FinanzKompass-APK
-          path: FinanzKompass.apk
+          name: FinanzKompass-V2-APK
+          path: FinanzKompass_V2.apk
           retention-days: 7
