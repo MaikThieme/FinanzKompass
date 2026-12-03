@@ -27,7 +27,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_V21_Quellcode.zip
+        run: unzip -q FinanzKompass_V21.zip
 
       - name: APK erstellen
         working-directory: FinanzKompass
