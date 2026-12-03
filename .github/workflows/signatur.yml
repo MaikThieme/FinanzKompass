@@ -1,0 +1,33 @@
+name: FinanzKompass Signatur einmalig erstellen
+
+"on": [workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  key:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Schluessel erzeugen
+        env:
+          FK_PASSWORD: ${{ secrets.FK_PASSWORD }}
+        run: |
+          test ${#FK_PASSWORD} -ge 16
+          umask 077
+          keytool -genkeypair -storetype PKCS12 -keystore "$RUNNER_TEMP/fk.p12" -storepass:env FK_PASSWORD -keypass:env FK_PASSWORD -alias finanzkompass -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=FinanzKompass Private"
+          base64 -w0 "$RUNNER_TEMP/fk.p12" > "$RUNNER_TEMP/FK_KEY_B64.txt"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PRIVATE-Signatur
+          path: ${{ runner.temp }}/FK_KEY_B64.txt
+          retention-days: 1
+
+      - if: always()
+        run: rm -f "$RUNNER_TEMP/fk.p12" "$RUNNER_TEMP/FK_KEY_B64.txt"
