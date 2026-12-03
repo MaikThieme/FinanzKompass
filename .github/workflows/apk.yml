@@ -1,7 +1,6 @@
-
 name: FinanzKompass APK
 
-on: [push, workflow_dispatch]
+"on": [push, workflow_dispatch]
 
 permissions:
   contents: read
@@ -21,7 +20,7 @@ jobs:
 
       - name: Android SDK
         run: |
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - uses: gradle/actions/setup-gradle@v4
         with:
