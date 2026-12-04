@@ -18,7 +18,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_V32_Quellcode.zip
+        run: unzip -q FinanzKompass_V32.zip
       - name: Signaturschluessel wiederherstellen
         env:
           FK_KEY_B64: ${{ secrets.FK_KEY_B64 }}
