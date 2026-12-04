@@ -1,7 +1,15 @@
-name: FinanzKompass V3.9 APK
-"on": [workflow_dispatch]
+name: FinanzKompass V4.0 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - FinanzKompass_V40.zip
+      - .github/workflows/apk.yml
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,13 +20,17 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Android SDK
         run: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_V39.zip
+        run: unzip -q FinanzKompass_V40.zip
+
       - name: Signaturschluessel wiederherstellen
         env:
           FK_KEY_B64: ${{ secrets.FK_KEY_B64 }}
@@ -28,21 +40,25 @@ jobs:
           umask 077
           printf '%s' "$FK_KEY_B64" | base64 --decode > "$RUNNER_TEMP/finanzkompass.p12"
           keytool -list -keystore "$RUNNER_TEMP/finanzkompass.p12" -storepass:env FK_PASSWORD -alias finanzkompass
+
       - name: Signierte APK erstellen
         working-directory: FinanzKompass
         env:
           FK_KEYSTORE: ${{ runner.temp }}/finanzkompass.p12
           FK_PASSWORD: ${{ secrets.FK_PASSWORD }}
         run: gradle --no-daemon assembleRelease
+
       - name: APK pruefen
         run: |
-          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V39.apk
-          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V39.apk
+          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V40.apk
+          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V40.apk
+
       - uses: actions/upload-artifact@v4
         with:
-          name: FinanzKompass-V39-APK
-          path: FinanzKompass_V39.apk
+          name: FinanzKompass-V40-APK
+          path: FinanzKompass_V40.apk
           retention-days: 7
+
       - name: Schluessel entfernen
         if: always()
         run: rm -f "$RUNNER_TEMP/finanzkompass.p12"
