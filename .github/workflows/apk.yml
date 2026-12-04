@@ -1,4 +1,4 @@
-name: FinanzKompass V3.8 APK
+name: FinanzKompass V3.9 APK
 "on": [workflow_dispatch]
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_V38.zip
+        run: unzip -q FinanzKompass_V39.zip
       - name: Signaturschluessel wiederherstellen
         env:
           FK_KEY_B64: ${{ secrets.FK_KEY_B64 }}
@@ -36,12 +36,12 @@ jobs:
         run: gradle --no-daemon assembleRelease
       - name: APK pruefen
         run: |
-          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V38.apk
-          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V38.apk
+          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V39.apk
+          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V39.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FinanzKompass-V38-APK
-          path: FinanzKompass_V38.apk
+          name: FinanzKompass-V39-APK
+          path: FinanzKompass_V39.apk
           retention-days: 7
       - name: Schluessel entfernen
         if: always()
