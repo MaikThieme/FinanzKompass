@@ -24,13 +24,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          src=.
-          if [[ ! -f index.html && -f FinanzKompass_Universal/index.html ]]; then
-            src=FinanzKompass_Universal
-          fi
+          archive=FinanzKompass_Universal_Vorschau.zip
+          test -f "$archive" || { echo "ZIP fehlt: $archive"; exit 1; }
+          work=$(mktemp -d)
+          unzip -q "$archive" -d "$work"
+          src="$work/FinanzKompass_Universal"
           mkdir -p _site
           for file in index.html app.js sw.js manifest.json icon.png icon512.png; do
-            test -s "$src/$file"
+            test -s "$src/$file" || { echo "Datei fehlt: $file"; exit 1; }
             cp "$src/$file" _site/
           done
           node --check _site/app.js
