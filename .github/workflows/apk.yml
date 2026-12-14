@@ -1,9 +1,9 @@
-name: FinanzKompass V6.1.2 APK
+name: FinanzKompass V6.1.3 APK
 "on":
   workflow_dispatch:
   push:
     paths:
-      - FinanzKompass_V612.zip
+      - FinanzKompass_V613.zip
       - .github/workflows/apk.yml
 permissions:
   contents: read
@@ -23,7 +23,7 @@ jobs:
         with:
           gradle-version: '8.9'
       - name: Quellcode entpacken
-        run: unzip -q FinanzKompass_V612.zip
+        run: unzip -q FinanzKompass_V613.zip
       - name: Java-Qualitaetstests
         working-directory: FinanzKompass
         run: bash tests/run.sh
@@ -44,12 +44,12 @@ jobs:
         run: gradle --no-daemon assembleRelease
       - name: APK pruefen
         run: |
-          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V612.apk
-          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V612.apk
+          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V613.apk
+          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V613.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FinanzKompass-V612-APK
-          path: FinanzKompass_V612.apk
+          name: FinanzKompass-V613-APK
+          path: FinanzKompass_V613.apk
           retention-days: 7
       - name: Schluessel entfernen
         if: always()
