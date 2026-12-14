@@ -1,52 +1,53 @@
-name: FinanzKompass Universal veröffentlichen
-
-on:
-  push:
-    branches: [main]
+name: FinanzKompass V5.3.6 APK
+"on":
   workflow_dispatch:
-
+  push:
+    paths:
+      - FinanzKompass_V536.zip
+      - .github/workflows/apk.yml
 permissions:
   contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: github-pages
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Web-App vorbereiten
-        shell: bash
-        run: |
-          set -euo pipefail
-          archive=FinanzKompass_Universal_Vorschau.zip
-          test -f "$archive" || { echo "ZIP fehlt: $archive"; exit 1; }
-          work=$(mktemp -d)
-          unzip -q "$archive" -d "$work"
-          src="$work/FinanzKompass_Universal"
-          mkdir -p _site
-          for file in index.html app.js sw.js manifest.json icon.png icon512.png; do
-            test -s "$src/$file" || { echo "Datei fehlt: $file"; exit 1; }
-            cp "$src/$file" _site/
-          done
-          node --check _site/app.js
-          node --check _site/sw.js
-          touch _site/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
-          path: _site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: GitHub Pages veröffentlichen
-        id: deployment
-        uses: actions/deploy-pages@v4
+          distribution: temurin
+          java-version: '17'
+      - name: Android SDK
+        run: /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Quellcode entpacken
+        run: unzip -q FinanzKompass_V536.zip
+      - name: Signaturschluessel wiederherstellen
+        env:
+          FK_KEY_B64: ${{ secrets.FK_KEY_B64 }}
+          FK_PASSWORD: ${{ secrets.FK_PASSWORD }}
+        run: |
+          test -n "$FK_KEY_B64" && test -n "$FK_PASSWORD"
+          umask 077
+          printf '%s' "$FK_KEY_B64" | base64 --decode > "$RUNNER_TEMP/finanzkompass.p12"
+          keytool -list -keystore "$RUNNER_TEMP/finanzkompass.p12" -storepass:env FK_PASSWORD -alias finanzkompass
+      - name: Signierte APK erstellen
+        working-directory: FinanzKompass
+        env:
+          FK_KEYSTORE: ${{ runner.temp }}/finanzkompass.p12
+          FK_PASSWORD: ${{ secrets.FK_PASSWORD }}
+        run: gradle --no-daemon assembleRelease
+      - name: APK pruefen
+        run: |
+          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V536.apk
+          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V536.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FinanzKompass-V536-APK
+          path: FinanzKompass_V536.apk
+          retention-days: 7
+      - name: Schluessel entfernen
+        if: always()
+        run: rm -f "$RUNNER_TEMP/finanzkompass.p12"
