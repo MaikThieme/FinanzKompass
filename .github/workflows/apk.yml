@@ -1,4 +1,4 @@
-name: FinanzKompass V6.1.9 APK
+name: FinanzKompass V6.2.0 APK
 "on":
   workflow_dispatch:
   push:
@@ -16,7 +16,7 @@ jobs:
       - name: Quellcode finden und entpacken
         run: |
           set -euo pipefail
-          expected=c4fefedc66b2d06736995f573a465268a7915eceea7b70c05bfeefebaf590e73
+          expected=88c18ba2f4de517a4e2924019895d4b38becd71c93508e3e8721760c64d756f0
           while IFS= read -r -d '' file; do
             printf 'Prüfe %q\n' "$file"
             hash=$(sha256sum < "$file")
@@ -26,7 +26,7 @@ jobs:
               exit 0
             fi
           done < <(find . -type f -iname '*.zip' -print0)
-          echo '::error::Original-ZIP FinanzKompass_V619.zip fehlt oder wurde verändert. Unverändert in diesen Branch hochladen und neuen Lauf starten.'
+          echo '::error::Original-ZIP FinanzKompass_V620.zip fehlt oder wurde verändert. Unverändert in diesen Branch hochladen und neuen Lauf starten.'
           exit 1
       - uses: actions/setup-java@v5
         with:
@@ -57,12 +57,12 @@ jobs:
         run: gradle --no-daemon assembleRelease
       - name: APK pruefen
         run: |
-          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V619.apk
-          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V619.apk
+          cp FinanzKompass/app/build/outputs/apk/release/app-release.apk FinanzKompass_V620.apk
+          /usr/local/lib/android/sdk/build-tools/35.0.0/apksigner verify --print-certs FinanzKompass_V620.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: FinanzKompass-V619-APK
-          path: FinanzKompass_V619.apk
+          name: FinanzKompass-V620-APK
+          path: FinanzKompass_V620.apk
           retention-days: 7
       - name: Schluessel entfernen
         if: always()
